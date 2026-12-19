@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clearlist — Interactive To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.5l4.2 4.2L19 7" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="app-title">Clearlist</h1>
+          <p class="app-date" id="currentDate" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="themeToggle"
+          aria-label="Toggle color theme"
+          title="Toggle light / dark theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Progress & Stats Card -->
+    <section class="overview-card" aria-label="Task progress summary">
+      <div class="overview-top">
+        <div class="progress-summary">
+          <span class="progress-label" id="progressLabel">0% completed</span>
+          <span class="progress-sub" id="progressSub">Add a task to get started</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-value" id="statTotal">0</span>
+            <span class="stat-name">Total</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statActive">0</span>
+            <span class="stat-name">Active</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="statDone">0</span>
+            <span class="stat-name">Done</span>
+          </div>
+          <div class="stat-item stat-item--overdue" id="statOverdueWrap" hidden>
+            <span class="stat-value" id="statOverdue">0</span>
+            <span class="stat-name">Overdue</span>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Completion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <!-- Add Task Composer -->
+    <section class="composer-card" aria-label="Add a new task">
+      <form id="taskForm" novalidate>
+        <div class="composer-main">
+          <label for="taskTitle" class="sr-only">Task title</label>
+          <input
+            type="text"
+            id="taskTitle"
+            class="task-input"
+            placeholder="What needs to be done? (Press N to jump here)"
+            maxlength="140"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn--primary" id="addTaskBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Add Task</span>
+          </button>
+        </div>
+
+        <p class="form-error" id="titleError" role="alert" hidden></p>
+
+        <div class="composer-options">
+          <div class="field-chip">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority" aria-label="Task priority">
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+              <option value="low">Low</option>
+            </select>
+          </div>
+
+          <div class="field-chip">
+            <label for="taskCategory">Category</label>
+            <select id="taskCategory" aria-label="Task category">
+              <option value="personal" selected>Personal</option>
+              <option value="work">Work</option>
+              <option value="study">Study</option>
+              <option value="health">Health</option>
+            </select>
+          </div>
+
+          <div class="field-chip">
+            <label for="taskDueDate">Due</label>
+            <input type="date" id="taskDueDate" aria-label="Task due date" />
+          </div>
+
+          <button
+            type="button"
+            class="link-toggle"
+            id="toggleNotesBtn"
+            aria-expanded="false"
+            aria-controls="composerNotesWrap"
+          >
+            + Add note
+          </button>
+        </div>
+
+        <div class="composer-notes" id="composerNotesWrap" hidden>
+          <label for="taskNotes" class="sr-only">Task notes</label>
+          <textarea
+            id="taskNotes"
+            rows="2"
+            maxlength="300"
+            placeholder="Optional details, links, or checklist reminders…"
+          ></textarea>
+        </div>
+      </form>
+    </section>
+
+    <!-- Controls Toolbar -->
+    <section class="toolbar" aria-label="Filter and sort tasks">
+      <div class="filter-tabs" role="tablist" aria-label="Task status filter">
+        <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+          All <span class="tab-count" id="countAll">0</span>
+        </button>
+        <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="active">
+          Active <span class="tab-count" id="countActive">0</span>
+        </button>
+        <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="completed">
+          Completed <span class="tab-count" id="countCompleted">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+          <label for="searchInput" class="sr-only">Search tasks</label>
+          <input type="search" id="searchInput" placeholder="Search…" autocomplete="off" />
+        </div>
+
+        <label for="categoryFilter" class="sr-only">Filter by category</label>
+        <select id="categoryFilter" class="toolbar-select" title="Filter by category">
+          <option value="all">All categories</option>
+          <option value="personal">Personal</option>
+          <option value="work">Work</option>
+          <option value="study">Study</option>
+          <option value="health">Health</option>
+        </select>
+
+        <label for="sortSelect" class="sr-only">Sort tasks</label>
+        <select id="sortSelect" class="toolbar-select" title="Sort tasks">
+          <option value="manual">Manual order</option>
+          <option value="newest">Newest first</option>
+          <option value="due">Due date</option>
+          <option value="priority">Priority</option>
+          <option value="alpha">A–Z</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Task List -->
+    <main>
+      <p class="drag-hint" id="dragHint" hidden>
+        Tip: Drag the handle on any task to reorder, or double-click a title to edit.
+      </p>
+
+      <ul class="task-list" id="taskList" aria-label="Tasks"></ul>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="8" y="6" width="32" height="36" rx="5" />
+            <path d="M16 18h16M16 26h10M16 34h7" />
+            <path d="M31 29l3 3 6-7" />
+          </svg>
+        </div>
+        <h2 class="empty-title" id="emptyTitle">Nothing here yet</h2>
+        <p class="empty-desc" id="emptyDesc">Add your first task above to plan out your day.</p>
+        <button type="button" class="btn btn--ghost" id="resetFiltersBtn" hidden>Reset filters</button>
+      </div>
+    </main>
+
+    <!-- Footer Actions -->
+    <footer class="app-footer">
+      <span class="storage-note">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+          <polyline points="17 21 17 13 7 13 7 21" />
+          <polyline points="7 3 7 8 15 8" />
+        </svg>
+        Saved automatically to Local Storage
+      </span>
+
+      <div class="footer-actions">
+        <button type="button" class="text-btn" id="exportBtn">Export JSON</button>
+        <button type="button" class="text-btn text-btn--danger" id="clearCompletedBtn" disabled>
+          Clear completed
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="editModalTitle">Edit task</h2>
+        <button type="button" class="icon-btn icon-btn--sm" id="closeModalBtn" aria-label="Close edit dialog">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editForm" novalidate>
+        <div class="form-field">
+          <label for="editTitle">Title</label>
+          <input type="text" id="editTitle" maxlength="140" required />
+          <p class="form-error" id="editTitleError" role="alert" hidden></p>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="editPriority">Priority</label>
+            <select id="editPriority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="editCategory">Category</label>
+            <select id="editCategory">
+              <option value="personal">Personal</option>
+              <option value="work">Work</option>
+              <option value="study">Study</option>
+              <option value="health">Health</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="editDueDate">Due date</label>
+            <input type="date" id="editDueDate" />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="editNotes">Notes</label>
+          <textarea id="editNotes" rows="3" maxlength="300" placeholder="Optional details…"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn--ghost" id="cancelEditBtn">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" hidden>
+      <span id="toastMessage"></span>
+      <button type="button" class="toast-action" id="toastAction" hidden>Undo</button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
+
